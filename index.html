@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Our Little World ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════
+   GLOBAL STYLES
+══════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #01050d;
+  --gold:        #e8c4a0;
+  --gold-dim:    rgba(232, 196, 160, 0.5);
+  --gold-faint:  rgba(232, 196, 160, 0.12);
+  --white:       rgba(255, 255, 255, 0.92);
+  --glass:       rgba(3, 10, 26, 0.92);
+  --border:      rgba(200, 175, 140, 0.15);
+  --border-hover:rgba(200, 175, 140, 0.32);
+}
+
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  color: var(--gold);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  overflow: hidden;
+}
+
+#bg {
+  position: fixed; inset: 0; z-index: 0;
+  cursor: grab;
+}
+#bg:active { cursor: grabbing; }
+
+/* ══════════════════════════
+   UI OVERLAYS
+══════════════════════════ */
+#app {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  pointer-events: none;
+}
+
+#title {
+  position: absolute; top: clamp(24px, 5vh, 48px);
+  text-align: center;
+  animation: fadeUp 2s cubic-bezier(0.16,1,0.3,1) both;
+}
+#title .eyebrow {
+  display: block; font-size: clamp(0.55rem, 1.4vw, 0.68rem);
+  letter-spacing: 0.45em; text-transform: uppercase;
+  color: var(--gold-dim); margin-bottom: 0.5rem;
+}
+#title h1 {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-weight: 300; font-size: clamp(1.6rem, 4.5vw, 2.8rem);
+  color: var(--white); line-height: 1;
+}
+
+#hint {
+  position: absolute; bottom: clamp(100px, 14vh, 140px);
+  text-align: center; opacity: 0.55;
+  animation: fadeUp 4s cubic-bezier(0.16,1,0.3,1) both;
+  pointer-events: none; transition: opacity 1.2s ease;
+}
+#hint .hint-text {
+  font-size: clamp(0.45rem, 1.2vw, 0.58rem);
+  letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold-dim);
+}
+#hint.hidden { opacity: 0; }
+
+#tooltip {
+  position: fixed; pointer-events: none; z-index: 50;
+  padding: 0.5rem 0.85rem; background: var(--glass);
+  border: 1px solid var(--border); border-radius: 8px;
+  backdrop-filter: blur(10px); opacity: 0;
+  transform: translateY(6px); transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
+}
+#tooltip.show { opacity: 1; transform: translateY(0); }
+#tooltip .tt-label {
+  font-size: 0.56rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--gold-dim); display: block;
+}
+#tooltip .tt-name {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: 0.95rem; color: var(--white); display: block; margin-top: 1px;
+}
+
+#counter {
+  position: absolute; bottom: clamp(24px, 6vh, 52px);
+  text-align: center; pointer-events: none;
+  animation: fadeUp 3s cubic-bezier(0.16,1,0.3,1) both;
+}
+#counter .num {
+  display: block; font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-size: clamp(3rem, 8vw, 5.5rem);
+  color: var(--white); line-height: 1; letter-spacing: -0.02em;
+}
+#counter .lbl {
+  display: block; font-size: clamp(0.5rem, 1.3vw, 0.65rem);
+  letter-spacing: 0.45em; text-transform: uppercase;
+  color: var(--gold-dim); margin-top: 0.35rem;
+}
+
+/* ══════════════════════════
+   GARDEN REASON POPUP 
+══════════════════════════ */
+#reason-bubble {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -40%) scale(0.9);
+  background: rgba(3, 10, 26, 0.95); 
+  border: 1px solid var(--gold);
+  border-radius: 16px; padding: 2.5rem 2rem;
+  width: min(88vw, 420px); text-align: center;
+  z-index: 200; 
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 50px rgba(0,0,0,0.6);
+  cursor: pointer;
+}
+#reason-bubble.show { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: all; }
+#reason-bubble p {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: clamp(1.2rem, 3.2vw, 1.4rem); color: var(--white); line-height: 1.5; margin-bottom: 1.5rem;
+}
+.rb-close {
+  font-size: 0.55rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold-dim);
+}
+.rb-close:hover { color: var(--gold); }
+
+/* ══════════════════════════
+   MODALS
+══════════════════════════ */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(1, 5, 13, 0.65);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  z-index: 100; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 22px; width: min(92vw, 560px); max-height: 82vh;
+  overflow-y: auto; padding: clamp(1.4rem, 4vw, 2.5rem);
+  transform: translateY(22px) scale(0.96);
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  scrollbar-width: thin; scrollbar-color: rgba(232,196,160,0.18) transparent;
+}
+.overlay.open .modal { transform: translateY(0) scale(1); }
+.modal::-webkit-scrollbar { width: 3px; }
+.modal::-webkit-scrollbar-thumb { background: rgba(232,196,160,0.18); border-radius: 3px; }
+
+.mhead { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.8rem; }
+.mhead-left .eyebrow { display: block; font-size: 0.58rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 0.3rem; }
+.mhead-left h2 { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 400; font-size: clamp(1.3rem, 3.5vw, 1.9rem); color: var(--white); line-height: 1.15; }
+.mclose { width: 30px; height: 30px; border-radius: 50%; background: none; border: 1px solid var(--border); color: var(--gold-dim); cursor: pointer; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; margin-left: 0.8rem; }
+.mclose:hover { background: var(--gold-faint); color: var(--gold); }
+.divider { width: 36px; height: 1px; background: var(--border); margin-bottom: 1.6rem; }
+
+/* Timeline */
+.timeline { display: flex; flex-direction: column; }
+.t-item { display: flex; gap: 1.1rem; padding-bottom: 2rem; }
+.t-item:last-child { padding-bottom: 0; }
+.t-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 28px; }
+.t-node { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 6px; box-shadow: 0 0 8px rgba(232,196,160,0.55); }
+.t-line { width: 1px; flex: 1; background: var(--border); margin-top: 5px; }
+.t-item:last-child .t-line { display: none; }
+.t-content { flex: 1; padding-top: 2px; }
+.t-date { display: block; font-size: 0.58rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 0.3rem; }
+.t-title { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(0.9rem, 2.5vw, 1.05rem); color: var(--white); margin-bottom: 0.4rem; line-height: 1.3; }
+.t-body { font-size: clamp(0.75rem, 2vw, 0.82rem); line-height: 1.8; color: rgba(232,196,160,0.65); }
+
+.t-photo-frame { 
+  background: #faf8f5; padding: 6px 6px 20px 6px; border-radius: 2px; 
+  box-shadow: 0 4px 14px rgba(0,0,0,0.4); margin-top: 1.2rem; margin-bottom: 0.5rem;
+  max-width: 220px; transform: rotate(-2deg); transition: transform 0.3s ease;
+}
+.t-item:nth-child(even) .t-photo-frame { transform: rotate(2.5deg); }
+.t-photo-frame:hover { transform: scale(1.05) rotate(0deg); z-index: 2; position: relative; }
+.t-photo { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; border: 1px solid rgba(0,0,0,0.1); }
+
+/* Garden */
+.garden-intro { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(0.82rem, 2.2vw, 0.95rem); color: var(--gold-dim); line-height: 1.7; margin-bottom: 1.6rem; }
+.flower-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(0.5rem, 2vw, 0.9rem); }
+.f-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: default; transition: transform 0.2s; }
+.f-item.unlocked { cursor: pointer; }
+.f-item.unlocked:hover { transform: scale(1.12); }
+.f-emoji { font-size: clamp(1.3rem, 3.5vw, 1.65rem); filter: grayscale(1) opacity(0.25); transition: filter 0.6s ease; display: block; }
+.f-item.unlocked .f-emoji { filter: none; animation: bloom 0.55s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes bloom { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
+.f-num { font-size: 0.42rem; letter-spacing: 0.18em; color: var(--gold-dim); text-transform: uppercase; }
+
+/* ══════════════════════════
+   MAILBOX (Light Theme)
+══════════════════════════ */
+.modal.theme-light { background: rgba(250, 248, 245, 0.98); border-color: rgba(0, 0, 0, 0.1); }
+.theme-light .dark-text { color: #4a3f35 !important; }
+.theme-light h2.dark-text { color: #2a2015 !important; }
+.theme-light .dark-divider { background: rgba(0, 0, 0, 0.1); }
+.theme-light .dark-close { border-color: rgba(0,0,0,0.15); color: #8a7a65; }
+.theme-light .dark-close:hover { background: rgba(0,0,0,0.05); color: #2a2015; }
+
+.envelope-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1.8rem 1rem; justify-items: center; }
+.env-btn { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; transition: transform 0.25s cubic-bezier(0.16,1,0.3,1); }
+.env-btn:hover { transform: translateY(-6px) scale(1.02); }
+.env-img { width: 100%; max-width: 160px; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.05); }
+.env-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #4a3f35; text-align: center; line-height: 1.2; }
+
+.letter-view { display: none; }
+.letter-view.on { display: block; }
+.l-back { background: none; border: none; cursor: pointer; font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.4rem; padding: 0; }
+.theme-light .l-back:hover { color: #2a2015 !important; }
+.letter-image-container { width: 100%; display: flex; justify-content: center; align-items: center; }
+#lv-image { max-width: 100%; max-height: 65vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+
+/* Audio Players */
+.lh-note { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(0.9rem, 2.5vw, 1.05rem); color: var(--gold-dim); line-height: 1.7; margin-bottom: 2rem; text-align: center; }
+.audio-card { background: var(--gold-faint); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; }
+.audio-row { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.play-btn { width: 42px; height: 42px; border-radius: 50%; background: none; border: 1px solid var(--border); cursor: pointer; color: var(--gold); font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+.play-btn:hover { background: var(--gold-faint); }
+.progress { flex: 1; height: 2px; background: rgba(232,196,160,0.15); border-radius: 2px; cursor: pointer; position: relative; }
+.progress-fill { height: 100%; background: var(--gold); border-radius: 2px; width: 0%; transition: width 0.1s linear; }
+.t-time { font-size: 0.6rem; letter-spacing: 0.12em; color: var(--gold-dim); flex-shrink: 0; }
+.lh-written { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(0.85rem, 2.2vw, 0.98rem); color: var(--gold-dim); line-height: 1.75; text-align: center; }
+
+/* Vinyl Player Specific Styles */
+.music-player { text-align: center; }
+#m-cover { width: min(100%, 220px); aspect-ratio: 1; border-radius: 8px; object-fit: cover; margin: 0 auto 1.5rem; display: block; box-shadow: 0 8px 24px rgba(0,0,0,0.4); border: 1px solid var(--border); transition: opacity 0.3s ease; }
+.m-info { margin-bottom: 1.5rem; }
+.m-info h3 { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.5rem; color: var(--white); margin-bottom: 0.2rem; }
+.m-info p { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-dim); }
+
+@keyframes fadeUp  { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: none; } }
+@keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div id="app">
+  <div id="title">
+    <span class="eyebrow">✦ &nbsp; a little world, just for us &nbsp; ✦</span>
+    <h1 id="her-name">for my love</h1>
+  </div>
+  <div id="counter">
+    <span class="num" id="day-num">0</span>
+    <span class="lbl">days of loving you</span>
+  </div>
+  <div id="hint">
+    <span class="hint-text">✦ &nbsp; click on the little world &nbsp; ✦</span>
+  </div>
+</div>
+
+<div id="tooltip">
+  <span class="tt-label" id="tt-label"></span>
+  <span class="tt-name"  id="tt-name"></span>
+</div>
+
+<div id="reason-bubble" onclick="closeReason()">
+  <p id="reason-text"></p>
+  <div class="rb-close">click to close</div>
+</div>
+
+<div class="overlay" id="ov-cottage" onclick="bgClose(event,'cottage')">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mhead-left">
+        <span class="eyebrow">✦ &nbsp; our story</span>
+        <h2>how we got here</h2>
+      </div>
+      <button class="mclose" onclick="closeModal('cottage')">✕</button>
+    </div>
+    <div class="divider"></div>
+    <div class="timeline" id="tl"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-garden" onclick="bgClose(event,'garden')">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mhead-left">
+        <span class="eyebrow">✦ &nbsp; the garden</span>
+        <h2>30 reasons you're my person</h2>
+      </div>
+      <button class="mclose" onclick="closeModal('garden')">✕</button>
+    </div>
+    <div class="divider"></div>
+    <p class="garden-intro">One new flower blooms each morning. Come back every day to see what grows. Click a bloom to read your reason. ✦</p>
+    <div class="flower-grid" id="fg"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-mailbox" onclick="bgClose(event,'mailbox')">
+  <div class="modal theme-light">
+    <div class="mhead">
+      <div class="mhead-left">
+        <span class="eyebrow dark-text">✦ &nbsp; the mailbox</span>
+        <h2 class="dark-text">open when you need this</h2>
+      </div>
+      <button class="mclose dark-close" onclick="closeModal('mailbox')">✕</button>
+    </div>
+    <div class="divider dark-divider"></div>
+    
+    <div class="envelope-grid" id="letters-list"></div>
+    
+    <div class="letter-view" id="letter-view">
+      <button class="l-back dark-text" onclick="backToList()">← back</button>
+      <div class="letter-image-container">
+        <img id="lv-image" src="" alt="Handwritten Letter">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-lighthouse" onclick="bgClose(event,'lighthouse')">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mhead-left">
+        <span class="eyebrow">✦ &nbsp; the lighthouse</span>
+        <h2>something I recorded for you</h2>
+      </div>
+      <button class="mclose" onclick="closeModal('lighthouse')">✕</button>
+    </div>
+    <div class="divider"></div>
+    <p class="lh-note" id="lh-note"></p>
+    <div class="audio-card">
+      <div class="audio-row">
+        <button class="play-btn" id="play-btn" onclick="togglePlayLighthouse()">▶</button>
+        <div class="progress" id="prog" onclick="seekAudioLighthouse(event)">
+          <div class="progress-fill" id="prog-fill"></div>
+        </div>
+        <span class="t-time" id="t-time">0:00</span>
+      </div>
+    </div>
+    <div class="lh-written" id="lh-written"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-vinyl" onclick="bgClose(event,'vinyl')">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mhead-left">
+        <span class="eyebrow">✦ &nbsp; the record player</span>
+        <h2>songs that remind me of us</h2>
+      </div>
+      <button class="mclose" onclick="closeModal('vinyl')">✕</button>
+    </div>
+    <div class="divider"></div>
+    
+    <div class="music-player">
+      <img id="m-cover" src="" alt="Album Cover">
+      <div class="m-info">
+        <h3 id="m-title">Loading...</h3>
+        <p id="m-artist">Please wait</p>
+      </div>
+      <div class="audio-row">
+        <button class="play-btn" onclick="prevTrack()">⏮</button>
+        <button class="play-btn" id="m-play-btn" onclick="toggleMusic()" style="width:54px; height:54px; font-size: 1rem;">▶</button>
+        <button class="play-btn" onclick="nextTrack()">⏭</button>
+      </div>
+      <div class="audio-row" style="margin-top:1.5rem;">
+        <span class="t-time" id="m-time-current">0:00</span>
+        <div class="progress" id="m-prog" onclick="seekMusic(event)">
+          <div class="progress-fill" id="m-prog-fill"></div>
+        </div>
+        <span class="t-time" id="m-time-total">0:00</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-bottle" onclick="bgClose(event,'bottle')">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mhead-left">
+        <span class="eyebrow">✦ &nbsp; a secret message</span>
+        <h2>message in a bottle</h2>
+      </div>
+      <button class="mclose" onclick="closeModal('bottle')">✕</button>
+    </div>
+    <div class="divider"></div>
+    <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold); line-height: 1.6; text-align: center; padding: 2rem;">
+      "I love you across all the oceans and all the stars."<br><br>
+      (You can put a special secret message here!)
+    </p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+/* ══════════════════════════
+   GLOBAL STATE VARIABLES
+══════════════════════════ */
+let isMusicPlaying = false;
+let playingLighthouse = false;
+
+/* ══════════════════════════
+   CONFIGURATION
+══════════════════════════ */
+const C = {
+  since:   '2024-01-01',
+  herName: 'my love',
+
+  // THE MAILBOX LETTERS
+  letters: [
+    { trigger: 'open when you miss me', envelope: 'envelopegem.jpg', letter: 'WhatsApp Image 2026-04-27 at 1.19.43 AM.jpeg' },
+    { trigger: 'open when you cant sleep', envelope: 'envelopegem.jpg', letter: 'letter2.jpg' },
+    { trigger: 'open when you are overwhelmed', envelope: 'envelopegem.jpg', letter: 'letter3.jpg' },
+    { trigger: 'open when you need a smile', envelope: 'envelopegem.jpg', letter: 'letter4.jpg' }
+  ],
+
+  // YOUR MUSIC PLAYLIST
+  playlist: [
+    { title: "Mad about you", artist: "Hooverphonic", file: "Hooverphonic - Mad About You (Live at Koningin Elisabethzaal 2012).mp3", cover: "WhatsApp Image 2026-04-25 at 5.28.59 AM (9).jpeg" },
+    { title: "The Blower's Daughter", artist: "Damien Rice", file: "Damien Rice - The Blower's Daughter - Official Video.mp3", cover: "WhatsApp Image 2026-04-25 at 5.28.58 AM (2).jpeg" },
+    { title: "Jealous", artist: "Labrinth", file: "Labrinth - Jealous (Official Video).mp3", cover: "WhatsApp Image 2026-04-25 at 5.28.58 AM (1).jpeg" },
+    { title: "Un jour tu ris, un jour tu pleures", artist: "Julio Iglesias", file: "Julio Iglesias - Un jour tu ris, un jour tu pleures (No Soy De Aqui).mp3", cover: "WhatsApp Image 2026-04-25 at 5.28.58 AM (3).jpeg" },
+    { title: "Et si tu n'existais pas", artist: "Joe Dassin", file: "Joe Dassin - Et si tu n'existais pas (Audio).mp3", cover: "WhatsApp Image 2026-04-25 at 5.28.58 AM (4).jpeg" },
+    { title: "Killing me softly", artist: "Roberta Flack", file: "Roberta Flack - Killing Me Softly With His Song (Official Audio).mp3", cover: "WhatsApp Image 2026-04-25 at 5.28.58 AM.jpeg" },
+    {title:  "Hotel California", artist: "Eagles", file:"Eagles - Hotel California (Official Audio).mp3", cover:"WhatsApp Image 2026-04-25 at 5.28.59 AM (7).jpeg"},
+    {title:  "Lady in Red", artist: "Chris De Burgh", file:"Chris De Burgh - Lady In Red (Official Video).mp3", cover:"WhatsApp Image 2026-04-25 at 5.28.59 AM (8).jpeg"},
+    {title:  "حياتي بدونك", artist: "Antoine Massaad", file:"Antoine Massaad - Hayati Bidonek [Official Music Video]  أنطوان مسعد - حياتي بدونك.mp3", cover:"WhatsApp Image 2026-04-25 at 5.28.59 AM.jpeg"},
+    {title:  "Conversations in the dark", artist: "John Legend", file:"John Legend - Conversations in the Dark (Official Video).mp3", cover:"WhatsApp Image 2026-04-25 at 5.28.59 AM (2).jpeg"},
+    {title:  "هي", artist: "Azis Marka", file:"Balafeesh_ Aziz Maraka  - Heye  هي - عزيز مرقة.mp3", cover:"WhatsApp Image 2026-04-25 at 5.28.59 AM (3).jpeg"},
+    {title:  "يا من هواه", artist: "عبد الرحمن محمد", file:"عبدالرحمن محمد - يامن هواه  [Officil Music] AbdulRahman Mohamed.mp3", cover:"WhatsApp Image 2026-04-25 at 5.47.16 AM.jpeg"},
+    {title:  "Stay", artist: "Mac Miller", file:"Mac Miller - Stay.mp3", cover:"WhatsApp Image 2026-04-25 at 5.28.59 AM (10).jpeg"},
+    {title:  "Only One", artist: "Kanye West", file:"Kanye West Feat  Paul McCartney - Only One  Audio.mp3", cover:"WhatsApp Image 2026-04-25 at 5.47.07 AM.jpeg"},
+    {title:  "بسرح و اتوه", artist: "Cairokee", file:"Cairokee - Basrah w Atoh كايروكي - بسرح واتوه.mp3", cover:"WhatsApp Image 2026-04-25 at 5.28.59 AM (1).jpeg"},
+    {title:  "White Dress", artist: "Kanye West", file:"Kanye West - White Dress - (320 Kbps).mp3", cover:"WhatsApp Image 2026-04-25 at 5.52.10 AM.jpeg"},
+    { title: "American Wedding", artist: "Frank Ocean", file: "Frank Ocean - American Wedding (Lyrics).mp3", cover: "WhatsApp Image 2026-04-25 at 5.28.59 AM (6).jpeg" }
+  ],
+
+  // OUR STORY TIMELINE
+  memories: [
+    { date: 'the beginning', title: 'The first time I saw you', body: 'Tell the story. Where were you? What did you notice? What were you thinking but didn\'t say out loud?', image: 'memory1.jpg' },
+    { date: 'a little later', title: 'The moment I knew', body: 'When did it stop being casual and start being real? Describe the exact feeling — the weight of it.', image: 'memory2.jpg' },
+    { date: 'our first adventure', title: 'When we got gloriously lost', body: 'A trip, a walk, a wrong turn, a whole afternoon you didn\'t plan. Tell it like a story.', image: 'memory3.jpg' },
+    { date: 'the hard part', title: 'How we make it through', body: 'What does it mean to choose each other, even on the days that aren\'t easy?' },
+    { date: 'right now', title: 'Who you are to me today', body: 'Not who you were at the start — who she is to you today. Right now. In this exact season of your life together.', image: 'memory4.jpg' }
+  ],
+
+  reasons: [
+    'the way your laugh changes when something really gets you',
+    'how you remember the smallest things I mentioned once',
+    'the face you make when you\'re thinking hard about something',
+    'you make every ordinary moment feel like it was chosen',
+    'how you hold my hand without thinking about it',
+    'how brave you are, even when you don\'t feel it',
+    'the way you love people — fully, completely, without reservation',
+    'you make me want to be better just by being you',
+    'your voice, especially when you\'re telling a story',
+    'how you exist so entirely in a room',
+    'you see me in a way no one else quite does',
+    'how you find beauty in the strangest places',
+    'the warmth you carry everywhere you go',
+    'how you fight for what actually matters to you',
+    'you make home feel like a feeling, not a place',
+    'how your mind works — I want to understand all of it',
+    'the honesty you give me, even when it\'s hard to hear',
+    'how you light up when you talk about things you love',
+    'your patience, which I don\'t always deserve',
+    'the quiet moments with you are my favorites of all',
+    'you make me feel seen without even trying',
+    'how you manage to be both soft and so unbelievably strong',
+    'you still surprise me, every single time',
+    'the way you look at the world — with so much wonder',
+    'you feel like the thing I didn\'t know I was looking for',
+    'how you love me through my difficult days',
+    'your smile — I want to be the reason for it, always',
+    'you make the world feel like somewhere worth being',
+    'the way you make everything better just by being in it',
+    'because after everything — it\'s still, always, you',
+  ],
+
+  lighthouseNote:    'Close your eyes. Press play. This one is only for you.',
+  lighthouseWritten: 'Whatever you\'re feeling right now — I hope this helps a little.\nI love you more than I know how to say.',
+  voiceFile:         'Record (online-voice-recorder.com) (1).mp3',
+};
+
+/* ══════════════════════════
+   RENDERER & SCENE
+══════════════════════════ */
+const canvas = document.getElementById('bg');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x01050d);
+
+const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 0.4, 5.8);
+camera.lookAt(0, 0, 0);
+
+/* ── Stars ── */
+const STAR_COUNT = 2800;
+const sPos = new Float32Array(STAR_COUNT * 3);
+const sCol = new Float32Array(STAR_COUNT * 3);
+for (let i = 0; i < STAR_COUNT; i++) {
+  const r = 80 + Math.random() * 140;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  sPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+  sPos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+  sPos[i*3+2] = r * Math.cos(phi);
+  const h = Math.random();
+  if (h < 0.3)      { sCol[i*3]=1;   sCol[i*3+1]=0.92; sCol[i*3+2]=0.8;  }
+  else if (h < 0.55){ sCol[i*3]=0.8; sCol[i*3+1]=0.88; sCol[i*3+2]=1;    }
+  else               { sCol[i*3]=1;   sCol[i*3+1]=1;    sCol[i*3+2]=1;    }
+}
+const sGeo = new THREE.BufferGeometry();
+sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+sGeo.setAttribute('color',    new THREE.BufferAttribute(sCol, 3));
+const stars = new THREE.Points(sGeo,
+  new THREE.PointsMaterial({ vertexColors: true, size: 0.18, transparent: true, opacity: 0.82, sizeAttenuation: true })
+);
+scene.add(stars);
+
+// Nebula
+[[-9,2,-22,0x1a3070,14],[9,-3,-28,0x2a1858,16],[0,7,-18,0x0a2040,11]].forEach(([x,y,z,col,r])=>{
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.05}));
+  m.position.set(x,y,z); scene.add(m);
+});
+
+/* ══════════════════════════
+   PLANET GENERATION
+══════════════════════════ */
+const pc = document.createElement('canvas');
+pc.width = 1024; pc.height = 512;
+const px = pc.getContext('2d');
+
+const gbg = px.createLinearGradient(0,0,1024,512);
+gbg.addColorStop(0,'#1e5030'); gbg.addColorStop(0.5,'#2d6e40'); gbg.addColorStop(1,'#1e5030');
+px.fillStyle = gbg; px.fillRect(0,0,1024,512);
+
+const gCols = ['#3a8044','#4a9a55','#55aa60','#2d6435','#6abf6e','#4e9e55'];
+function softBlob(cx,cy,r,col,a){
+  px.save(); px.globalAlpha=a; px.fillStyle=col;
+  px.beginPath();
+  const pts=10; let first=true;
+  for(let i=0;i<=pts;i++){
+    const ang=(i/pts)*Math.PI*2;
+    const rad=r*(0.65+Math.random()*0.55);
+    const bx=cx+Math.cos(ang)*rad, by=cy+Math.sin(ang)*rad;
+    first?(px.moveTo(bx,by),first=false):px.lineTo(bx,by);
+  }
+  px.closePath(); px.fill(); px.restore();
+}
+for(let i=0;i<90;i++){ softBlob(Math.random()*1024,80+Math.random()*352,18+Math.random()*65,gCols[Math.floor(Math.random()*gCols.length)],0.38+Math.random()*0.42); }
+
+px.globalAlpha=0.15;
+for(let i=0;i<12;i++){ px.fillStyle='#9a7a50'; px.beginPath(); px.ellipse(Math.random()*1024,120+Math.random()*272,12+Math.random()*30,6+Math.random()*14,Math.random()*Math.PI,0,Math.PI*2); px.fill(); }
+px.globalAlpha=1;
+
+const topCap=px.createLinearGradient(0,0,0,70); topCap.addColorStop(0,'#3a8044'); topCap.addColorStop(1,'rgba(58,128,68,0)');
+px.fillStyle=topCap; px.fillRect(0,0,1024,70);
+const botCap=px.createLinearGradient(0,442,0,512); botCap.addColorStop(0,'rgba(58,128,68,0)'); botCap.addColorStop(1,'#3a8044');
+px.fillStyle=botCap; px.fillRect(0,442,1024,70);
+
+const fCols=['#ffb3c1','#ffd6a5','#fffacd','#b5ead7','#c7ceea','#ffccdd'];
+px.globalAlpha=0.65;
+for(let i=0;i<140;i++){ px.fillStyle=fCols[Math.floor(Math.random()*fCols.length)]; px.beginPath(); px.arc(Math.random()*1024,50+Math.random()*412,1.5+Math.random()*2.5,0,Math.PI*2); px.fill(); }
+px.globalAlpha=1;
+
+const sg=px.createRadialGradient(380,160,0,380,160,280);
+sg.addColorStop(0,'rgba(150,220,150,0.08)'); sg.addColorStop(1,'rgba(0,0,0,0)');
+px.fillStyle=sg; px.fillRect(0,0,1024,512);
+
+const pTex = new THREE.CanvasTexture(pc);
+const planetGroup = new THREE.Group();
+scene.add(planetGroup);
+
+const PLANET_R = 1.9;
+const planet = new THREE.Mesh(
+  new THREE.SphereGeometry(PLANET_R, 96, 96),
+  new THREE.MeshPhongMaterial({ map: pTex, shininess: 6, specular: new THREE.Color(0x1a3a1a) })
+);
+planet.castShadow = true; planet.receiveShadow = true;
+planetGroup.add(planet);
+
+[[2.10,0x55cc77,0.08,THREE.BackSide],[2.35,0x3aaa55,0.038,THREE.BackSide],[2.68,0x1a3a22,0.016,THREE.BackSide]].forEach(([r,col,op,side])=>{
+  planetGroup.add(new THREE.Mesh(new THREE.SphereGeometry(r,32,32),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side})));
+});
+
+/* ══════════════════════════
+   3D ASSET CREATION
+══════════════════════════ */
+function placeOnPlanet(obj, lat, lon, heightOffset) {
+  const la = lat * Math.PI / 180;
+  const lo = lon * Math.PI / 180;
+  const r  = PLANET_R + (heightOffset || 0);
+  const x  = r * Math.cos(la) * Math.sin(lo);
+  const y  = r * Math.sin(la);
+  const z  = r * Math.cos(la) * Math.cos(lo);
+  obj.position.set(x, y, z);
+  const normal = new THREE.Vector3(x, y, z).normalize();
+  obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), normal);
+}
+
+function buildCottage() {
+  const g = new THREE.Group(); g.name = 'cottage';
+  const cottageBase = new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.22,0.04,8),new THREE.MeshPhongMaterial({color:0x8a7260}));
+  cottageBase.position.set(0, 0.02, 0); cottageBase.castShadow = true; cottageBase.receiveShadow = true; g.add(cottageBase);
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(0.30,0.24,0.28),new THREE.MeshPhongMaterial({color:0xc09870}));
+  walls.position.y = 0.16; walls.castShadow=true; walls.receiveShadow=true; g.add(walls);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.25,0.22,4),new THREE.MeshPhongMaterial({color:0x7a5535}));
+  roof.position.y=0.38; roof.rotation.y=Math.PI/4; roof.castShadow=true; g.add(roof);
+  const chim=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.15,0.06),new THREE.MeshPhongMaterial({color:0x8a7260}));
+  chim.position.set(0.08,0.46,0.05); g.add(chim);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.11,0.012),new THREE.MeshPhongMaterial({color:0x5a3a1e}));
+  door.position.set(0,0.095,0.142); g.add(door);
+  const winMat=new THREE.MeshPhongMaterial({color:0xffcc66,emissive:new THREE.Color(0xff9900),emissiveIntensity:0.95});
+  [-0.09,0.09].forEach(x=>{ const w=new THREE.Mesh(new THREE.BoxGeometry(0.058,0.058,0.012),winMat); w.position.set(x,0.175,0.142); g.add(w); });
+  const atticWin=new THREE.Mesh(new THREE.CircleGeometry(0.030,10),winMat);
+  atticWin.position.set(0,0.315,0.143); g.add(atticWin);
+  const pl=new THREE.PointLight(0xffcc44,0.65,0.9); pl.position.set(0,0.18,0.06); g.add(pl);
+  const step=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.025,0.045),new THREE.MeshPhongMaterial({color:0xa08060}));
+  step.position.set(0,0.04,0.162); g.add(step);
+  for(let i=0;i<3;i++){
+    const smoke=new THREE.Mesh(new THREE.TorusGeometry(0.020+i*0.009,0.006,4,10),new THREE.MeshBasicMaterial({color:0xcccccc,transparent:true,opacity:0.22-i*0.055}));
+    smoke.position.set(0.08,0.54+i*0.06,0.05); smoke.rotation.x=Math.PI/2;
+    smoke.userData.smokeBase=0.54+i*0.06; smoke.userData.smokeIdx=i; g.add(smoke);
+  }
+  g.scale.setScalar(1.2); return g;
+}
+
+function buildMailbox() {
+  const g = new THREE.Group(); g.name = 'mailbox';
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.028,0.30,6),new THREE.MeshPhongMaterial({color:0x6a5040}));
+  post.position.y=0.15; g.add(post);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.11,0.12),new THREE.MeshPhongMaterial({color:0xcc3333}));
+  body.position.y=0.36; body.rotation.z=0.08; body.castShadow=true; g.add(body);
+  const dome=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.075,0.065,12,1,false,0,Math.PI),new THREE.MeshPhongMaterial({color:0xcc3333}));
+  dome.position.set(0,0.392,0); dome.rotation.z=0.08; g.add(dome);
+  const slot=new THREE.Mesh(new THREE.BoxGeometry(0.085,0.013,0.006),new THREE.MeshPhongMaterial({color:0x111111}));
+  slot.position.set(0,0.36,0.063); slot.rotation.z=0.08; g.add(slot);
+  const fp=new THREE.Mesh(new THREE.CylinderGeometry(0.007,0.007,0.12,4),new THREE.MeshPhongMaterial({color:0x888888}));
+  fp.position.set(0.07,0.36,0); fp.rotation.z=0.08; g.add(fp);
+  const flag=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.038,0.006),new THREE.MeshPhongMaterial({color:0xff2222,emissive:new THREE.Color(0xaa1111),emissiveIntensity:0.3}));
+  flag.position.set(0.10,0.41,0); g.add(flag); flag.userData.isFlag=true;
+  g.scale.setScalar(1.2); return g;
+}
+
+function buildLighthouse() {
+  const g = new THREE.Group(); g.name = 'lighthouse';
+  const rock=new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.24,0.07,8),new THREE.MeshPhongMaterial({color:0x686060}));
+  rock.position.y=0.035; rock.castShadow=true; rock.receiveShadow=true; g.add(rock);
+  const tower=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.60,12),new THREE.MeshPhongMaterial({color:0xf5f0eb}));
+  tower.position.y=0.34; tower.castShadow=true; g.add(tower);
+  [0.10,0.28,0.46].forEach(y=>{
+    const stripe=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.108,0.058,12),new THREE.MeshPhongMaterial({color:0xcc2222}));
+    stripe.position.y=y+0.025; g.add(stripe);
+  });
+  const lb=new THREE.Mesh(new THREE.CylinderGeometry(0.115,0.10,0.085,12),new THREE.MeshPhongMaterial({color:0x333333}));
+  lb.position.y=0.68; g.add(lb);
+  const lantern=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.095,0.11,12),new THREE.MeshPhongMaterial({color:0xffee88,emissive:new THREE.Color(0xffdd00),emissiveIntensity:1.4,transparent:true,opacity:0.82}));
+  lantern.position.y=0.775; g.add(lantern);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.13,12),new THREE.MeshPhongMaterial({color:0x2a2a2a}));
+  cap.position.y=0.885; g.add(cap);
+  const beacon=new THREE.Group(); beacon.name='beacon'; beacon.position.y=0.775; g.add(beacon);
+  const beamGeo=new THREE.ConeGeometry(0.05,2.2,8,1,true);
+  const beamMat=new THREE.MeshBasicMaterial({color:0xffffaa,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false});
+  const beam1=new THREE.Mesh(beamGeo,beamMat); beam1.rotation.z=-Math.PI/2; beam1.position.x=1.1; beacon.add(beam1);
+  const beam2=new THREE.Mesh(beamGeo,beamMat.clone()); beam2.material.opacity=0.09; beam2.rotation.z=Math.PI/2; beam2.position.x=-1.1; beacon.add(beam2);
+  const lhLight=new THREE.PointLight(0xffee66,1.3,2.5); lhLight.position.set(0,0.775,0); g.add(lhLight);
+  g.scale.setScalar(1.3); return g;
+}
+
+function buildVinylPlayer() {
+  const g = new THREE.Group(); g.name = 'vinyl';
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 0.25), new THREE.MeshPhongMaterial({color: 0x8b5a2b}));
+  base.position.y = 0.04; base.castShadow = true; base.receiveShadow = true;
+  g.add(base);
+
+  const platterGrp = new THREE.Group();
+  platterGrp.position.set(0, 0.085, 0);
+  g.add(platterGrp);
+  g.userData.platterGrp = platterGrp; 
+
+  const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.01, 24), new THREE.MeshPhongMaterial({color: 0x555555}));
+  platterGrp.add(platter);
+  const record = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.012, 24), new THREE.MeshPhongMaterial({color: 0x111111}));
+  platterGrp.add(record);
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.014, 16), new THREE.MeshPhongMaterial({color: 0xcc4444}));
+  platterGrp.add(label);
+
+  const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.03, 8), new THREE.MeshPhongMaterial({color: 0xcccccc}));
+  armBase.position.set(0.09, 0.095, -0.09);
+  g.add(armBase);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.12, 8), new THREE.MeshPhongMaterial({color: 0xcccccc}));
+  arm.rotation.x = Math.PI / 2; arm.rotation.y = -Math.PI / 6; arm.position.set(0.06, 0.11, -0.04);
+  g.add(arm);
+
+  const glow = new THREE.PointLight(0xffaacc, 0.6, 1.5);
+  glow.position.set(0, 0.15, 0);
+  g.add(glow);
+
+  g.scale.setScalar(1.2);
+  return g;
+}
+
+function buildGarden() {
+  const g = new THREE.Group(); g.name = 'garden';
+  const patch = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.04, 16), new THREE.MeshPhongMaterial({color: 0x4a5d23}));
+  patch.position.y = 0.02; patch.receiveShadow = true; g.add(patch);
+
+  const fireflies = new THREE.Group(); fireflies.name = 'fireflies';
+  const ffMat = new THREE.MeshBasicMaterial({color: 0xffff66});
+  for(let i=0; i<15; i++) {
+     const ff = new THREE.Mesh(new THREE.SphereGeometry(0.015, 4, 4), ffMat);
+     ff.position.set((Math.random()-0.5)*0.7, 0.1 + Math.random()*0.3, (Math.random()-0.5)*0.7);
+     ff.userData = { offset: Math.random()*100, speed: 1+Math.random()*2, baseX: ff.position.x, baseY: ff.position.y, baseZ: ff.position.z };
+     fireflies.add(ff);
+  }
+  g.add(fireflies);
+
+  const glow = new THREE.PointLight(0xffffaa, 0.5, 2.0);
+  glow.position.set(0, 0.2, 0);
+  g.add(glow);
+  g.scale.setScalar(1.2);
+  return g;
+}
+
+function buildCloud() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 0 });
+  const geo = new THREE.IcosahedronGeometry(0.15, 0);
+  const m1 = new THREE.Mesh(geo, mat); g.add(m1);
+  const m2 = new THREE.Mesh(geo, mat); m2.position.set(0.15, 0.05, 0); m2.scale.setScalar(0.8); g.add(m2);
+  const m3 = new THREE.Mesh(geo, mat); m3.position.set(-0.15, 0.02, 0); m3.scale.setScalar(0.9); g.add(m3);
+  const m4 = new THREE.Mesh(geo, mat); m4.position.set(0, 0.12, 0.05); m4.scale.setScalar(0.7); g.add(m4);
+  g.scale.setScalar(2 + Math.random() * 1.5);
+  return g;
+}
+
+function buildOcean() {
+  const g = new THREE.Group(); g.name = 'ocean';
+  const oceanGeo = new THREE.CircleGeometry(0.6, 32); 
+  oceanGeo.rotateX(-Math.PI / 2); 
+  
+  const oceanMat = new THREE.MeshPhongMaterial({
+    color: 0x2288cc, transparent: true, opacity: 0.8,
+    shininess: 90, flatShading: true
+  });
+  
+  const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+  ocean.position.y = 0.01; 
+  g.add(ocean);
+  return g;
+}
+
+function buildBottle() {
+  const g = new THREE.Group(); g.name = 'bottle';
+
+  const inner = new THREE.Group();
+  g.add(inner);
+  g.userData.inner = inner; 
+
+  const bodyGeo = new THREE.SphereGeometry(0.055, 12, 8);
+  const glassMat = new THREE.MeshPhongMaterial({ 
+    color: 0x88ccaa, emissive: new THREE.Color(0x224433), 
+    emissiveIntensity: 0.2, transparent: true, opacity: 0.82, 
+    shininess: 90, specular: new THREE.Color(0xaaffdd), side: THREE.DoubleSide 
+  });
+  
+  const body = new THREE.Mesh(bodyGeo, glassMat);
+  body.scale.set(1, 1.6, 1);
+  body.position.y = 0.07;
+  inner.add(body);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.028, 0.055, 8), glassMat);
+  neck.position.y = 0.155;
+  inner.add(neck);
+
+  const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.02, 6), new THREE.MeshPhongMaterial({color: 0x8b5a2b}));
+  cork.position.y = 0.19;
+  inner.add(cork);
+
+  const paper = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.08, 6), new THREE.MeshPhongMaterial({color: 0xffeedd}));
+  paper.position.y = 0.06;
+  paper.rotation.z = 0.2;
+  inner.add(paper);
+
+  const glow = new THREE.PointLight(0xaaffdd, 0.3, 0.4);
+  glow.position.y = 0.07;
+  inner.add(glow);
+  g.userData.innerGlow = glow;
+
+  inner.rotation.z = Math.PI / 2.5; 
+  inner.rotation.x = Math.PI / 6;
+  inner.position.y = -0.01; 
+
+  g.scale.setScalar(1.4); 
+  return g;
+}
+
+function buildTree(scale) {
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.027,0.038,0.16,6),new THREE.MeshPhongMaterial({color:0x6a4a28}));
+  trunk.position.y=0.08; trunk.castShadow=true; g.add(trunk);
+  const layerCols=[0x3a8844,0x4aaa4a,0x2d7030];
+  [0.21,0.33,0.45].forEach((y,i)=>{
+    const f=new THREE.Mesh(new THREE.ConeGeometry(0.14-i*0.028,0.18,7),new THREE.MeshPhongMaterial({color:layerCols[i]}));
+    f.position.y=y; f.castShadow=true; g.add(f);
+  });
+  g.scale.setScalar(scale||1); return g;
+}
+
+function buildFlower(col) {
+  const g=new THREE.Group();
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.009,0.09,4),new THREE.MeshPhongMaterial({color:0x44aa44}));
+  stem.position.y=0.045; g.add(stem);
+  const bloom=new THREE.Mesh(new THREE.SphereGeometry(0.028,7,5),new THREE.MeshPhongMaterial({color:col,emissive:new THREE.Color(col).multiplyScalar(0.15)}));
+  bloom.position.y=0.10; g.add(bloom); return g;
+}
+
+/* ══════════════════════════
+   PLACE ITEMS ON PLANET
+══════════════════════════ */
+const cottage    = buildCottage();
+const mailbox    = buildMailbox();
+const lighthouse = buildLighthouse();
+const vinyl      = buildVinylPlayer();
+const garden     = buildGarden(); 
+const ocean      = buildOcean();
+const bottle     = buildBottle();
+
+placeOnPlanet(cottage,    22,  35, 0.025);
+placeOnPlanet(mailbox,   -18,  88, 0.025);
+placeOnPlanet(lighthouse, 28, -58, 0.025);
+placeOnPlanet(vinyl,       0, -145, 0.025); 
+placeOnPlanet(garden,     -8, -60, 0.025); 
+placeOnPlanet(ocean,     -35, 15, 0.005); 
+placeOnPlanet(bottle,    -35, 15, 0.015);
+
+bottle.userData.bobNormal = bottle.position.clone().normalize();
+bottle.userData.bobBase = bottle.position.clone();
+
+planetGroup.add(cottage, mailbox, lighthouse, vinyl, garden, ocean, bottle);
+
+const cloudPivot = new THREE.Group();
+planetGroup.add(cloudPivot);
+for(let i=0; i<5; i++){
+  const c = buildCloud();
+  placeOnPlanet(c, (Math.random()-0.5)*60, Math.random()*360, 1.2 + Math.random()*0.6);
+  cloudPivot.add(c);
+}
+
+const treePoses=[
+  [8,55],[38,15],[-22,18],[12,115],[-36,75],[6,-82],
+  [44,-12],[-26,-58],[18,152],[-42,132],[9,-122],[-5,200],[25,-95]
+];
+treePoses.forEach(([lat,lon])=>{
+  const t=buildTree(0.48+Math.random()*0.52);
+  placeOnPlanet(t,lat,lon,0.01);
+  planetGroup.add(t);
+});
+
+const flowerCols=[0xff88aa,0xffdd66,0xaaddff,0xffaacc,0xbbff88,0xffccaa];
+for(let i=0;i<100;i++){
+  const lat=(Math.random()-0.5)*85;
+  const lon=Math.random()*360-180;
+  const f=buildFlower(flowerCols[Math.floor(Math.random()*flowerCols.length)]);
+  placeOnPlanet(f,lat,lon,0.006);
+  planetGroup.add(f);
+}
+
+/* ══════════════════════════
+   LIGHTING
+══════════════════════════ */
+scene.add(new THREE.AmbientLight(0xc8d8ff, 0.38));
+const sun=new THREE.DirectionalLight(0xfff4e0,1.7);
+sun.position.set(6,5,4); sun.castShadow=true;
+sun.shadow.mapSize.width=sun.shadow.mapSize.height=2048;
+sun.shadow.camera.near=0.5; sun.shadow.camera.far=22;
+['left','right','top','bottom'].forEach((d,i)=>sun.shadow.camera[d]=[-5,5,5,-5][i]);
+sun.shadow.bias=-0.001;
+scene.add(sun);
+const rimLight = new THREE.DirectionalLight(0x4488ee, 0.5);
+rimLight.position.set(-5, -2, -4);
+scene.add(rimLight);
+const fillLight = new THREE.DirectionalLight(0x88ffcc, 0.18);
+fillLight.position.set(0, -6, 2);
+scene.add(fillLight);
+
+/* ══════════════════════════
+   INTERACTION & RAYCASTING
+══════════════════════════ */
+const raycaster=new THREE.Raycaster();
+const mouse=new THREE.Vector2();
+const tooltip=document.getElementById('tooltip');
+const ttLabel=document.getElementById('tt-label');
+const ttName=document.getElementById('tt-name');
+const hint=document.getElementById('hint');
+
+const MODAL_MAP={
+  cottage:   {label:'our story',   name:'the cottage',   modal:'cottage'   },
+  mailbox:   {label:'open when',   name:'the mailbox',   modal:'mailbox'   },
+  lighthouse:{label:'just for you',name:'the lighthouse',modal:'lighthouse'},
+  vinyl:     {label:'our playlist',name:'record player', modal:'vinyl'     },
+  garden:    {label:'30 reasons',  name:'the garden',    modal:'garden'    },
+  bottle:    {label:'secret message', name:'the bottle', modal:'bottle'    },
+};
+
+const clickMeshes=[];
+[cottage,mailbox,lighthouse,vinyl,garden,bottle].forEach(grp=>{
+  grp.traverse(c=>{ c.userData.clickRoot=grp.name; clickMeshes.push(c); });
+});
+
+let hintDismissed=false;
+function hitRoot(hits){
+  for(const h of hits){const r=h.object.userData.clickRoot; if(r&&MODAL_MAP[r])return r;} return null;
+}
+
+canvas.addEventListener('mousemove',e=>{
+  mouse.x=(e.clientX/window.innerWidth)*2-1;
+  mouse.y=-(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const root=hitRoot(raycaster.intersectObjects(clickMeshes,false));
+  
+  if(root === 'bottle') bottle.userData.excited = true;
+  else bottle.userData.excited = false;
+
+  if(root && !document.querySelector('.overlay.open')){
+    canvas.style.cursor='pointer';
+    ttLabel.textContent=MODAL_MAP[root].label;
+    ttName.textContent=MODAL_MAP[root].name;
+    tooltip.style.left=(e.clientX+16)+'px';
+    tooltip.style.top=(e.clientY-36)+'px';
+    tooltip.classList.add('show');
+  } else {
+    canvas.style.cursor='grab';
+    tooltip.classList.remove('show');
+  }
+  if(!isDragging){ targetRotX=((e.clientY/window.innerHeight)-0.5)*0.07; targetRotY=((e.clientX/window.innerWidth)-0.5)*0.07; }
+});
+
+canvas.addEventListener('click',e=>{
+  if(document.querySelector('.overlay.open')) return;
+  mouse.x=(e.clientX/window.innerWidth)*2-1;
+  mouse.y=-(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const root=hitRoot(raycaster.intersectObjects(clickMeshes,false));
+  if(root){ openModal(MODAL_MAP[root].modal); if(!hintDismissed){hint.classList.add('hidden');hintDismissed=true;} }
+});
+
+canvas.addEventListener('touchend',e=>{
+  if(document.querySelector('.overlay.open')) return;
+  const t=e.changedTouches[0];
+  mouse.x=(t.clientX/window.innerWidth)*2-1;
+  mouse.y=-(t.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const root=hitRoot(raycaster.intersectObjects(clickMeshes,false));
+  if(root) openModal(MODAL_MAP[root].modal);
+},{passive:true});
+
+/* ══════════════════════════
+   DRAG / ORBIT
+══════════════════════════ */
+let isDragging=false, prevMX=0, prevMY=0;
+let targetRotX=0,targetRotY=0,currentRotX=0,currentRotY=0;
+
+canvas.addEventListener('mousedown',e=>{isDragging=true;prevMX=e.clientX;prevMY=e.clientY;canvas.style.cursor='grabbing';});
+window.addEventListener('mouseup',()=>{isDragging=false;canvas.style.cursor='grab';});
+window.addEventListener('mousemove',e=>{
+  if(!isDragging) return;
+  planetGroup.rotation.y+=(e.clientX-prevMX)*0.007;
+  planetGroup.rotation.x+=(e.clientY-prevMY)*0.007;
+  prevMX=e.clientX; prevMY=e.clientY;
+});
+
+let touchPrev={x:0,y:0};
+canvas.addEventListener('touchstart',e=>{touchPrev={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+  const dx=e.touches[0].clientX-touchPrev.x, dy=e.touches[0].clientY-touchPrev.y;
+  planetGroup.rotation.y+=dx*0.007; planetGroup.rotation.x+=dy*0.007;
+  touchPrev={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+
+/* ══════════════════════════
+   SHOOTING STARS
+══════════════════════════ */
+const shoots=[]; let shootTimer=3.5;
+function spawnShoot(){
+  const x=(Math.random()-0.5)*22,y=5+Math.random()*6,z=-4+Math.random()*2;
+  const len=1.0+Math.random()*1.4;
+  const pts=new Float32Array([x,y,z,x-len,y-len*0.7,z]);
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pts,3));
+  const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xfff5e8,transparent:true,opacity:1}));
+  scene.add(line);
+  shoots.push({line,x,y,z,vx:-(0.055+Math.random()*0.06),vy:-(0.045+Math.random()*0.04),life:1,decay:0.022+Math.random()*0.018});
+}
+
+/* ══════════════════════════
+   HTML CONTENT POPULATION
+══════════════════════════ */
+document.getElementById('her-name').textContent='for '+C.herName;
+const startDate=new Date(C.since);
+function tick(){document.getElementById('day-num').textContent=Math.floor((Date.now()-startDate)/86400000).toLocaleString();}
+tick(); setInterval(tick,60000);
+
+const tl=document.getElementById('tl');
+C.memories.forEach(m=>{
+  const imgHTML = m.image ? `<div class="t-photo-frame"><img src="${m.image}" class="t-photo" alt="Memory"></div>` : '';
+  tl.insertAdjacentHTML('beforeend',`
+    <div class="t-item">
+      <div class="t-left"><div class="t-node"></div><div class="t-line"></div></div>
+      <div class="t-content">
+        <span class="t-date">${m.date}</span>
+        <div class="t-title">${m.title}</div>
+        <div class="t-body">${m.body}</div>
+        ${imgHTML}
+      </div>
+    </div>`);
+});
+
+const FLOWERS_E=['🌸','🌺','🌼','🌻','💐','🌷','🪷','🌹','💮','🏵️'];
+const fg=document.getElementById('fg');
+const unlocked=Math.min(Math.floor((Date.now()-startDate)/86400000)+1,30);
+C.reasons.slice(0,30).forEach((r,i)=>{
+  const on=i<unlocked;
+  const el=document.createElement('div');
+  el.className='f-item'+(on?' unlocked':'');
+  el.innerHTML=`<span class="f-emoji" style="${on?`animation-delay:${i*0.045}s`:''}">${FLOWERS_E[i%FLOWERS_E.length]}</span><span class="f-num">${String(i+1).padStart(2,'0')}</span>`;
+  if(on) el.onclick=()=>showReason(r);
+  fg.appendChild(el);
+});
+
+const ll=document.getElementById('letters-list');
+C.letters.forEach((l,i)=>{
+  ll.insertAdjacentHTML('beforeend',`
+    <button class="env-btn" onclick="openLetter(${i})">
+      <img class="env-img" src="${l.envelope}" alt="Envelope">
+      <span class="env-label">${l.trigger}</span>
+    </button>
+  `);
+});
+
+document.getElementById('lh-note').textContent=C.lighthouseNote;
+document.getElementById('lh-written').textContent=C.lighthouseWritten;
+
+/* ══════════════════════════
+   MODAL & GENERAL INTERACTIONS
+══════════════════════════ */
+function openModal(id){document.getElementById('ov-'+id).classList.add('open');}
+function bgClose(e,id){if(e.target===e.currentTarget)closeModal(id);}
+function closeModal(id) {
+  document.getElementById('ov-'+id).classList.remove('open');
+  closeReason();
+  if (id === 'mailbox') resetLetters();
+  if (id === 'lighthouse') {
+    lhAudio.pause();
+    playingLighthouse = false;
+    document.getElementById('play-btn').textContent = '▶';
+  }
+}
+
+let rTimer;
+function showReason(text){
+  document.getElementById('reason-text').textContent='✦  '+text+'  ✦';
+  document.getElementById('reason-bubble').classList.add('show');
+  clearTimeout(rTimer);
+  rTimer=setTimeout(closeReason, 8000); 
+}
+function closeReason() { document.getElementById('reason-bubble').classList.remove('show'); }
+
+function openLetter(i){
+  const l=C.letters[i];
+  document.getElementById('lv-image').src = l.letter; 
+  document.getElementById('letters-list').style.display='none';
+  document.getElementById('letter-view').classList.add('on');
+}
+function backToList(){ document.getElementById('letters-list').style.display='grid'; document.getElementById('letter-view').classList.remove('on'); }
+function resetLetters(){ document.getElementById('letters-list').style.display='grid'; document.getElementById('letter-view').classList.remove('on'); }
+function fmt(s){return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;}
+
+/* ══════════════════════════
+   AUDIO PLAYERS
+══════════════════════════ */
+const lhAudio = new Audio(C.voiceFile);
+lhAudio.addEventListener('timeupdate', () => {
+  if (!lhAudio.duration) return;
+  document.getElementById('prog-fill').style.width = (lhAudio.currentTime / lhAudio.duration * 100) + '%';
+  document.getElementById('t-time').textContent = fmt(lhAudio.currentTime);
+});
+lhAudio.addEventListener('ended', () => {
+  playingLighthouse = false;
+  document.getElementById('play-btn').textContent = '▶';
+  document.getElementById('prog-fill').style.width = '0%';
+});
+function togglePlayLighthouse() {
+  if (isMusicPlaying) toggleMusic(); 
+  if (playingLighthouse) { lhAudio.pause(); document.getElementById('play-btn').textContent = '▶'; } 
+  else { lhAudio.play().catch(()=>{}); document.getElementById('play-btn').textContent = '⏸'; }
+  playingLighthouse = !playingLighthouse;
+}
+function seekAudioLighthouse(e) {
+  if (!lhAudio.duration) return;
+  const r = document.getElementById('prog').getBoundingClientRect();
+  lhAudio.currentTime = ((e.clientX - r.left) / r.width) * lhAudio.duration;
+}
+
+const musicAudio = new Audio();
+let currentTrackIdx = 0;
+function loadTrack(index) {
+  if (C.playlist.length === 0) return;
+  const track = C.playlist[index];
+  musicAudio.src = track.file;
+  document.getElementById('m-title').textContent = track.title;
+  document.getElementById('m-artist').textContent = track.artist;
+  document.getElementById('m-cover').src = track.cover;
+  document.getElementById('m-cover').style.opacity = '0';
+  setTimeout(() => document.getElementById('m-cover').style.opacity = '1', 100);
+}
+if (C.playlist.length > 0) loadTrack(0);
+musicAudio.addEventListener('loadedmetadata', () => { document.getElementById('m-time-total').textContent = fmt(musicAudio.duration); });
+musicAudio.addEventListener('timeupdate', () => {
+  if (!musicAudio.duration) return;
+  document.getElementById('m-prog-fill').style.width = (musicAudio.currentTime / musicAudio.duration * 100) + '%';
+  document.getElementById('m-time-current').textContent = fmt(musicAudio.currentTime);
+});
+musicAudio.addEventListener('ended', () => { nextTrack(); });
+function toggleMusic() {
+  if (C.playlist.length === 0) return;
+  if (playingLighthouse) togglePlayLighthouse();
+  if (isMusicPlaying) { musicAudio.pause(); document.getElementById('m-play-btn').textContent = '▶'; } 
+  else { musicAudio.play().catch(()=>{}); document.getElementById('m-play-btn').textContent = '⏸'; }
+  isMusicPlaying = !isMusicPlaying;
+}
+function nextTrack() {
+  if (C.playlist.length === 0) return;
+  currentTrackIdx = (currentTrackIdx + 1) % C.playlist.length;
+  loadTrack(currentTrackIdx);
+  if (isMusicPlaying) musicAudio.play();
+}
+function prevTrack() {
+  if (C.playlist.length === 0) return;
+  currentTrackIdx = (currentTrackIdx - 1 + C.playlist.length) % C.playlist.length;
+  loadTrack(currentTrackIdx);
+  if (isMusicPlaying) musicAudio.play();
+}
+function seekMusic(e) {
+  if (!musicAudio.duration) return;
+  const r = document.getElementById('m-prog').getBoundingClientRect();
+  musicAudio.currentTime = ((e.clientX - r.left) / r.width) * musicAudio.duration;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.querySelectorAll('.overlay.open').forEach(el => { closeModal(el.id.replace('ov-', '')); }); }
+});
+
+/* ══════════════════════════
+   ANIMATE LOOP
+══════════════════════════ */
+let raf_t=0;
+const clock=new THREE.Clock();
+
+function animate(ts){
+  requestAnimationFrame(animate);
+  const t=ts*0.001;
+  const dt=Math.min(t-raf_t,0.05); raf_t=t;
+  const elapsed=clock.getElapsedTime();
+
+  if(!isDragging) planetGroup.rotation.y+=0.0028*dt*60;
+  currentRotX+=(targetRotX-currentRotX)*0.04;
+  currentRotY+=(targetRotY-currentRotY)*0.04;
+  camera.position.x=Math.sin(elapsed*0.12)*0.09+currentRotY*0.5;
+  camera.position.y=Math.cos(elapsed*0.09)*0.055+0.4+currentRotX*0.5;
+  camera.lookAt(0,0,0);
+  stars.rotation.y=elapsed*0.0032;
+  stars.rotation.x=elapsed*0.0015;
+
+  const beacon=lighthouse.getObjectByName('beacon');
+  if(beacon) beacon.rotation.y=elapsed*1.9;
+
+  if (isMusicPlaying && vinyl.userData.platterGrp) {
+    vinyl.userData.platterGrp.rotation.y -= dt * 2.5;
+  }
+
+  // Animate Orbiting Clouds
+  cloudPivot.rotation.y += 0.0015 * dt * 60;
+  cloudPivot.rotation.z += 0.0005 * dt * 60;
+
+  // Animate Garden Fireflies
+  const gardenGrp = planetGroup.getObjectByName('garden');
+  if(gardenGrp){
+    const ffs = gardenGrp.getObjectByName('fireflies');
+    if(ffs){
+      ffs.children.forEach(ff => {
+        ff.position.y = ff.userData.baseY + Math.sin(elapsed * ff.userData.speed + ff.userData.offset) * 0.06;
+        ff.position.x = ff.userData.baseX + Math.sin(elapsed * ff.userData.speed * 0.7 + ff.userData.offset) * 0.04;
+        ff.position.z = ff.userData.baseZ + Math.cos(elapsed * ff.userData.speed * 0.8 + ff.userData.offset) * 0.04;
+      });
+    }
+  }
+
+  // Bottle wave on ocean surface
+  if(bottle && bottle.userData.bobNormal){
+    const bobSpeed = bottle.userData.excited ? 4.0 : 1.2;
+    const bobAmp   = bottle.userData.excited ? 0.04 : 0.012;
+    const bob = Math.sin(elapsed * bobSpeed) * bobAmp;
+    const n = bottle.userData.bobNormal;
+    
+    // Up and down bobbing
+    bottle.position.copy(bottle.userData.bobBase).addScaledVector(n, bob);
+    
+    // Apply gentle rocking to the inner tilted bottle
+    if(bottle.userData.inner) {
+      const tiltAmp = bottle.userData.excited ? 0.2 : 0.08;
+      bottle.userData.inner.rotation.x = (Math.PI / 6) + Math.sin(elapsed * bobSpeed * 0.7 + 1.2) * tiltAmp;
+      bottle.userData.inner.rotation.z = (Math.PI / 2.5) + Math.cos(elapsed * bobSpeed * 0.6) * (tiltAmp * 0.5);
+    }
+
+    if(bottle.userData.innerGlow){
+      bottle.userData.innerGlow.intensity = 0.3 + Math.sin(elapsed*2)*0.15;
+    }
+  }
+
+  cottage.traverse(c=>{
+    if(c.userData.smokeIdx!==undefined){
+      c.position.y+=0.00014*dt*60;
+      if(c.position.y>c.userData.smokeBase+0.13) c.position.y=c.userData.smokeBase;
+      c.material.opacity=Math.max(0,0.22-c.userData.smokeIdx*0.05-((elapsed*0.28+c.userData.smokeIdx*0.33)%1)*0.18);
+      const pulse=(Math.sin(elapsed*2.5+c.userData.smokeIdx*1.2)+1)*0.5;
+      c.scale.setScalar(1+pulse*0.12);
+    }
+  });
+
+  mailbox.traverse(c=>{ if(c.userData.isFlag) c.rotation.z=Math.sin(elapsed*3.8)*0.14; });
+
+  shootTimer-=dt;
+  if(shootTimer<=0){spawnShoot();shootTimer=3+Math.random()*5;}
+  for(let i=shoots.length-1;i>=0;i--){
+    const s=shoots[i];
+    s.x+=s.vx; s.y+=s.vy; s.life-=s.decay;
+    const pos=s.line.geometry.attributes.position.array;
+    pos[0]=s.x;pos[1]=s.y;pos[3]=s.x-1.2;pos[4]=s.y-0.9;
+    s.line.geometry.attributes.position.needsUpdate=true;
+    s.line.material.opacity=Math.max(0,s.life);
+    if(s.life<=0){scene.remove(s.line);s.line.geometry.dispose();s.line.material.dispose();shoots.splice(i,1);}
+  }
+
+  renderer.render(scene,camera);
+}
+animate(0);
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+});
+</script>
+</body>
+</html>
